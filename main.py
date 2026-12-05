@@ -1,4 +1,3 @@
-
 from pathlib import Path
 import asyncio
 import json
@@ -6,7 +5,6 @@ import json
 from fastmcp import Client
 from incident_classifier import classify_incident
 from remediation import remediate_if_approved
-
 
 NAMESPACE = "sre-lab"
 
@@ -40,28 +38,34 @@ def build_evidence(pod, details, events):
     evidence = [
         f"Pod name: {pod['name']}",
         f"Namespace: {NAMESPACE}",
-        f"Pod phase: {pod.get('phase')}"
+        f"Pod phase: {pod.get('phase')}",
     ]
 
     for container in pod.get("containers", []):
-        evidence.extend([
-            f"Container: {container['name']}",
-            f"Container state: {container['state']}",
-            f"Container message: {container.get('message')}",
-            f"Restart count: {container['restarts']}"
-        ])
+        evidence.extend(
+            [
+                f"Container: {container['name']}",
+                f"Container state: {container['state']}",
+                f"Container message: {container.get('message')}",
+                f"Restart count: {container['restarts']}",
+            ]
+        )
 
-    evidence.extend([
-        f"Pod reason: {details.get('reason')}",
-        f"Pod message: {details.get('message')}"
-    ])
+    evidence.extend(
+        [
+            f"Pod reason: {details.get('reason')}",
+            f"Pod message: {details.get('message')}",
+        ]
+    )
 
     for event in events:
-        evidence.extend([
-            f"Event type: {event.get('type')}",
-            f"Event reason: {event.get('reason')}",
-            f"Event message: {event.get('message')}"
-        ])
+        evidence.extend(
+            [
+                f"Event type: {event.get('type')}",
+                f"Event reason: {event.get('reason')}",
+                f"Event message: {event.get('message')}",
+            ]
+        )
 
     return "\n".join(
         str(value) for value in evidence if value is not None
@@ -69,16 +73,14 @@ def build_evidence(pod, details, events):
 
 
 async def investigate():
-
     async with Client(Path("server.py")) as client:
 
         print("\n================================")
-        print("          KUBESRE AGENT")
+        print(" KUBESRE AGENT")
         print("================================")
 
         print("\nConnecting to Kubernetes MCP...")
 
-        # Discover available MCP tools
         tools = await client.list_tools()
         available = {tool.name for tool in tools}
 
@@ -86,10 +88,11 @@ async def investigate():
             "get_pods",
             "describe_pod",
             "get_pod_events",
+            "get_pod_logs",
             "get_deployment",
             "get_deployment_replicasets",
             "patch_deployment_image",
-            "verify_deployment"
+            "verify_deployment",
         }
 
         missing = required - available
@@ -101,12 +104,11 @@ async def investigate():
 
         print("MCP connection successful!")
 
-        # Step 1: Retrieve pods from Kubernetes
         print("\nScanning Kubernetes namespace:", NAMESPACE)
 
         result = await client.call_tool(
             "get_pods",
-            {"namespace": NAMESPACE}
+            {"namespace": NAMESPACE},
         )
 
         pods = extract_result(result)
@@ -117,7 +119,6 @@ async def investigate():
 
         unhealthy_count = 0
 
-        # Step 2: Investigate unhealthy pods
         for pod in pods:
 
             containers = pod.get("containers", [])
@@ -139,48 +140,77 @@ async def investigate():
             print("Investigating:", pod["name"])
             print("--------------------------------")
 
-            # Step 3: Retrieve detailed pod information
             details_result = await client.call_tool(
                 "describe_pod",
                 {
                     "pod_name": pod["name"],
-                    "namespace": NAMESPACE
-                }
+                    "namespace": NAMESPACE,
+                },
             )
 
             details = extract_result(details_result)
 
-            # Step 4: Retrieve Kubernetes events
             events_result = await client.call_tool(
                 "get_pod_events",
                 {
                     "pod_name": pod["name"],
-                    "namespace": NAMESPACE
-                }
+                    "namespace": NAMESPACE,
+                },
             )
 
             events = extract_result(events_result)
 
-            # Step 5: Build incident evidence
+            logs_result = await client.call_tool(
+                "get_pod_logs",
+                {
+                    "pod_name": pod["name"],
+                    "namespace": NAMESPACE,
+                    "previous": True,
+                },
+            )
+
+            logs = extract_result(logs_result)
+
+            if isinstance(logs, str):
+                log_text = logs
+            else:
+                log_text = json.dumps(
+                    logs,
+                    default=str,
+                    indent=2
+                )
+
             evidence = build_evidence(
                 pod,
                 details or {},
-                events or []
+                events or [],
             )
+
+            if log_text:
+                evidence += (
+                    f"\nPrevious container logs:\n{log_text}"
+                )
 
             print("\nCollected Kubernetes Evidence:")
             print(evidence)
 
-            # Step 6: Send evidence to Superlinked SIE
             print("\nSending evidence to Superlinked SIE...")
 
             diagnosis = classify_incident(evidence)
 
             print("\n========== DIAGNOSIS ==========")
-
-            print("Detected incident:", diagnosis["incident"])
-            print("Candidate:", diagnosis["candidate"])
-            print("Similarity:", diagnosis["similarity"])
+            print(
+                "Detected incident:",
+                diagnosis["incident"]
+            )
+            print(
+                "Candidate:",
+                diagnosis["candidate"]
+            )
+            print(
+                "Similarity:",
+                diagnosis["similarity"]
+            )
 
             print("\nRankings:")
 
@@ -188,14 +218,17 @@ async def investigate():
                 print(
                     item["incident"],
                     ":",
-                    item["similarity"]
+                    item["similarity"],
                 )
 
             if not diagnosis["accepted"]:
                 print("\nWARNING: Diagnosis uncertain.")
-                print("Human investigation required.")
-                print("Automatic remediation will not proceed.")
-
+                print(
+                    "Human investigation required."
+                )
+                print(
+                    "Automatic remediation will not proceed."
+                )
             else:
                 print(
                     "\nEvidence-backed candidate diagnosis generated."
@@ -203,12 +236,9 @@ async def investigate():
 
             print("\n================================")
 
-            # Step 7: Attempt safe, human-approved remediation.
-            # remediation.py independently checks the diagnosis,
-            # known-good image, approval phrase, and rollout health.
             await remediate_if_approved(
                 client,
-                diagnosis
+                diagnosis,
             )
 
         if unhealthy_count == 0:

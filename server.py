@@ -61,17 +61,23 @@ def get_pods(namespace: str = "sre-lab"):
 
 
 @mcp.tool()
-def get_pod_logs(pod_name: str, namespace: str = "sre-lab"):
-    """Retrieve the last 100 lines of pod logs."""
-
+def get_pod_logs(
+    pod_name: str,
+    namespace: str = "sre-lab",
+    previous: bool = False,
+    container_name: str = None
+):
+    """Retrieve the last 100 lines of current or previous container logs."""
     try:
         return v1.read_namespaced_pod_log(
             name=pod_name,
             namespace=namespace,
-            tail_lines=100
+            tail_lines=100,
+            previous=previous,
+            container=container_name
         )
     except Exception as e:
-        return f"Unable to retrieve logs: {str(e)}"
+        return f"Unable to retrieve pod logs: {str(e)}"
 
 
 @mcp.tool()
