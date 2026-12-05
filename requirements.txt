@@ -1,0 +1,5 @@
+fastmcp
+kubernetes
+python-dotenv
+sie-sdk
+numpy

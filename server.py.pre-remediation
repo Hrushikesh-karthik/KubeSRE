@@ -1,0 +1,136 @@
+
+from fastmcp import FastMCP
+from kubernetes import client, config
+
+config.load_kube_config()
+
+v1 = client.CoreV1Api()
+
+mcp = FastMCP("KubeSRE-Agent")
+
+
+@mcp.tool()
+def get_pods(namespace: str = "sre-lab"):
+    """Get pod names, phases, container states and restart counts."""
+
+    pods = v1.list_namespaced_pod(namespace)
+
+    results = []
+
+    for pod in pods.items:
+
+        containers = []
+
+        for status in (pod.status.container_statuses or []):
+
+            state = status.state
+
+            if state.waiting:
+                container_state = state.waiting.reason
+                message = state.waiting.message
+
+            elif state.terminated:
+                container_state = state.terminated.reason
+                message = state.terminated.message
+
+            elif state.running:
+                container_state = "Running"
+                message = None
+
+            else:
+                container_state = "Unknown"
+                message = None
+
+            containers.append({
+                "name": status.name,
+                "state": container_state,
+                "message": message,
+                "restarts": status.restart_count
+            })
+
+        results.append({
+            "name": pod.metadata.name,
+            "phase": pod.status.phase,
+            "node": pod.spec.node_name,
+            "containers": containers
+        })
+
+    return results
+
+
+@mcp.tool()
+def get_pod_logs(
+    pod_name: str,
+    namespace: str = "sre-lab"
+):
+    """Retrieve logs from a pod."""
+
+    try:
+        return v1.read_namespaced_pod_log(
+            name=pod_name,
+            namespace=namespace,
+            tail_lines=100
+        )
+    except Exception as e:
+        return f"Unable to retrieve logs: {str(e)}"
+
+
+@mcp.tool()
+def describe_pod(
+    pod_name: str,
+    namespace: str = "sre-lab"
+):
+    """Get detailed pod configuration and status."""
+
+    pod = v1.read_namespaced_pod(
+        name=pod_name,
+        namespace=namespace
+    )
+
+    return {
+        "name": pod.metadata.name,
+        "phase": pod.status.phase,
+        "node": pod.spec.node_name,
+        "reason": pod.status.reason,
+        "message": pod.status.message,
+        "conditions": [
+            {
+                "type": c.type,
+                "status": c.status,
+                "reason": c.reason,
+                "message": c.message
+            }
+            for c in (pod.status.conditions or [])
+        ]
+    }
+
+
+@mcp.tool()
+def get_pod_events(
+    pod_name: str,
+    namespace: str = "sre-lab"
+):
+    """Retrieve Kubernetes events associated with a pod."""
+
+    events = v1.list_namespaced_event(
+        namespace=namespace,
+        field_selector=f"involvedObject.name={pod_name}"
+    )
+
+    return [
+        {
+            "type": event.type,
+            "reason": event.reason,
+            "message": event.message,
+            "count": event.count,
+            "last_timestamp": str(
+                event.last_timestamp or event.event_time
+            )
+        }
+        for event in events.items
+    ]
+
+
+if __name__ == "__main__":
+    mcp.run()
+
