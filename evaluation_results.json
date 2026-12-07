@@ -1,0 +1,195 @@
+{
+  "dataset_size": 25,
+  "classes": [
+    "CrashLoopBackOff",
+    "ImagePullBackOff",
+    "OOMKilled",
+    "Pending",
+    "FailedScheduling"
+  ],
+  "sie": {
+    "accuracy": 0.96,
+    "rejection_rate": 0.0,
+    "avg_latency_ms": 373.51,
+    "macro": {
+      "precision": 0.967,
+      "recall": 0.96,
+      "f1": 0.96
+    },
+    "per_class": {
+      "CrashLoopBackOff": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "ImagePullBackOff": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "OOMKilled": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "Pending": {
+        "tp": 4,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.889
+      },
+      "FailedScheduling": {
+        "tp": 5,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.833,
+        "recall": 1.0,
+        "f1": 0.909
+      }
+    },
+    "predictions": [
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "OOMKilled",
+      "OOMKilled",
+      "OOMKilled",
+      "OOMKilled",
+      "OOMKilled",
+      "Pending",
+      "FailedScheduling",
+      "Pending",
+      "Pending",
+      "Pending",
+      "FailedScheduling",
+      "FailedScheduling",
+      "FailedScheduling",
+      "FailedScheduling",
+      "FailedScheduling"
+    ]
+  },
+  "keyword": {
+    "accuracy": 0.8,
+    "rejection_rate": 0.0,
+    "avg_latency_ms": 0.0763,
+    "macro": {
+      "precision": 0.7,
+      "recall": 0.8,
+      "f1": 0.733
+    },
+    "per_class": {
+      "CrashLoopBackOff": {
+        "tp": 5,
+        "fp": 5,
+        "fn": 0,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.667
+      },
+      "ImagePullBackOff": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "OOMKilled": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "Pending": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "FailedScheduling": {
+        "tp": 5,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "predictions": [
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "ImagePullBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "CrashLoopBackOff",
+      "Pending",
+      "Pending",
+      "Pending",
+      "Pending",
+      "Pending",
+      "FailedScheduling",
+      "FailedScheduling",
+      "FailedScheduling",
+      "FailedScheduling",
+      "FailedScheduling"
+    ]
+  },
+  "labels": [
+    "CrashLoopBackOff",
+    "CrashLoopBackOff",
+    "CrashLoopBackOff",
+    "CrashLoopBackOff",
+    "CrashLoopBackOff",
+    "ImagePullBackOff",
+    "ImagePullBackOff",
+    "ImagePullBackOff",
+    "ImagePullBackOff",
+    "ImagePullBackOff",
+    "OOMKilled",
+    "OOMKilled",
+    "OOMKilled",
+    "OOMKilled",
+    "OOMKilled",
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending",
+    "Pending",
+    "FailedScheduling",
+    "FailedScheduling",
+    "FailedScheduling",
+    "FailedScheduling",
+    "FailedScheduling"
+  ]
+}

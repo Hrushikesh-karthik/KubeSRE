@@ -1,0 +1,1 @@
+{"timestamp": "2026-12-06T18:51:05.232471+00:00", "action": "REMEDIATION_PROPOSED", "incident": "CrashLoopBackOff", "namespace": "sre-lab", "deployment": "crashloop-demo", "container": "app", "current_image": "busybox:1.36", "target_image": "busybox:1.35"}

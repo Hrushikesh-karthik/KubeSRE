@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: failedscheduling-demo
+  namespace: sre-lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: failedscheduling-demo
+  template:
+    metadata:
+      labels:
+        app: failedscheduling-demo
+    spec:
+      containers:
+      - name: app
+        image: nginx:1.27
+        resources:
+          requests:
+            memory: "999Gi"
+            cpu: "999"

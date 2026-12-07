@@ -1,0 +1,63 @@
+from fastmcp import FastMCP
+from kubernetes import client, config
+
+config.load_kube_config()
+
+v1 = client.CoreV1Api()
+
+mcp = FastMCP("KubeSRE-Agent")
+
+
+@mcp.tool()
+def get_pods(namespace: str = "kube-sre-lab"):
+    """Get pod names, statuses and restart counts."""
+
+    pods = v1.list_namespaced_pod(namespace)
+
+    return [
+        {
+            "name": pod.metadata.name,
+            "status": pod.status.phase,
+            "restarts": sum(
+                c.restart_count
+                for c in (pod.status.container_statuses or [])
+            )
+        }
+        for pod in pods.items
+    ]
+
+
+@mcp.tool()
+def get_pod_logs(
+    pod_name: str,
+    namespace: str = "kube-sre-lab"
+):
+    """Retrieve logs from a pod."""
+
+    return v1.read_namespaced_pod_log(
+        name=pod_name,
+        namespace=namespace
+    )
+
+
+@mcp.tool()
+def describe_pod(
+    pod_name: str,
+    namespace: str = "kube-sre-lab"
+):
+    """Get pod configuration and status."""
+
+    pod = v1.read_namespaced_pod(
+        name=pod_name,
+        namespace=namespace
+    )
+
+    return {
+        "name": pod.metadata.name,
+        "status": pod.status.phase,
+        "node": pod.spec.node_name
+    }
+
+
+if __name__ == "__main__":
+    mcp.run()

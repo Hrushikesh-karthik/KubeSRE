@@ -1,0 +1,26 @@
+# Demo 1 — CrashLoopBackOff
+.\setup_scenarios.ps1 -Scenario clean
+.\setup_scenarios.ps1 -Scenario crashloop
+
+# → watch dashboard, click Approve once, see SUCCESS
+
+# Demo 2 — OOMKilled
+.\setup_scenarios.ps1 -Scenario clean
+.\setup_scenarios.ps1 -Scenario oomkilled
+# → watch dashboard, click Approve once, see SUCCESS
+
+# Demo 3 — FailedScheduling
+.\setup_scenarios.ps1 -Scenario clean
+.\setup_scenarios.ps1 -Scenario failedscheduling
+# → watch dashboard, click Approve once, see BLOCKED + pod deleted
+
+
+# 1. Remove demo deployments from the cluster
+.\setup_scenarios.ps1 -Scenario clean
+
+# 2. Clear the dashboard's History and pending approvals
+Remove-Item dashboard_investigations.json -ErrorAction SilentlyContinue
+Remove-Item dashboard_approvals.json -ErrorAction SilentlyContinue
+
+# 3. Archive the audit log (the Stats page reads it)
+Move-Item remediation_audit.jsonl "remediation_audit.backup.jsonl" -Force -ErrorAction SilentlyContinue
