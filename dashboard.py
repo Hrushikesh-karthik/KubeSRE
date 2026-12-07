@@ -11,6 +11,7 @@ Run:
 """
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -1089,4 +1090,7 @@ if __name__ == "__main__":
     print("  /          Main dashboard (live cluster + incident flow)")
     print("  /history   All past investigations")
     print("  /stats     Metrics and audit log")
-    app.run(host="0.0.0.0", port=5001, debug=False, threaded=True)
+    # Default unchanged (all interfaces). On a server set KUBESRE_HOST=127.0.0.1
+    # and reach the dashboard through an SSH tunnel.
+    app.run(host=os.environ.get("KUBESRE_HOST", "0.0.0.0"), port=5001,
+            debug=False, threaded=True)
